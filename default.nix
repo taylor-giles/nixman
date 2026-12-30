@@ -26,6 +26,15 @@ let
   # that grants every secret found in the repo, plus any paths given (which may not exist yet).
   # It removes the file when the command exits.
   agenixRules = ''
+    # Identities agenix decrypts with: age admin key, $NIXMAN_IDENTITY, host key, then SSH keys.
+    identity_args=()
+    for key in "''${NIXMAN_IDENTITY:-}" "''${XDG_CONFIG_HOME:-$HOME/.config}/age/admin.key" \
+        /etc/age/host.key "$HOME/.ssh/id_ed25519" "$HOME/.ssh/id_rsa"; do
+      if [ -n "$key" ] && [ -r "$key" ]; then
+        identity_args+=(--identity "$key")
+      fi
+    done
+
     # shellcheck disable=SC2120 # no arguments is fine: the paths are optional
     make_rules_file() {
       local extra="" p

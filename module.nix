@@ -29,7 +29,7 @@ let
     hostKeyFile = "File inside a host's directory holding the host's agenix public key.";
     hardwareConfig = "File inside a host's directory that `nixman regen-host` writes the hardware configuration to.";
     sharedSecretsDir = "Directory with the .age secrets every host (and the admins) can read.";
-    adminKeys = "Nix file holding a list of SSH public keys that can read every secret.";
+    adminKeys = "Nix file holding a list of age public keys that can read every secret.";
     githubAssets = "JSON file pinning GitHub release assets, refreshed by `nixman assets`.";
     containerImages = "JSON file pinning container images by digest, refreshed by `nixman images`.";
   };

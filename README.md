@@ -45,7 +45,7 @@ Relative to the repo root; every one can be changed (see below).
 | `hosts/<name>/hardware-configuration.nix` | Written by `nixman regen-host` |
 | `hosts/<name>/secrets/*.age` | Secrets for that host (and the admins) only |
 | `secrets/*.age` | Secrets for every host (and the admins) |
-| `admin-keys.nix` | A Nix list of SSH public keys that can read every secret |
+| `admin-keys.nix` | A Nix list of age public keys that can read every secret; admin identity: `~/.config/age/admin.key` or `$NIXMAN_IDENTITY` |
 | `github-assets.json` | Pinned GitHub release assets (`nixman assets`, `nixmanLib.fetchGithubBinary`) |
 | `container-images.json` | Pinned container images (`nixman images`, `nixmanLib.containerImage`) |
 | `flake.nix` | `nixman inputs` bumps the `nixpkgs/nixos-X.Y` channel in it |

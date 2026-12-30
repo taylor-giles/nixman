@@ -1,9 +1,11 @@
 { pkgs, lib, paths, ... }:
 
 {
-  description = "Regenerate hardware-configuration.nix and this host's agenix key";
+  description = "Regenerate hardware-configuration.nix and this host's agenix key; --rotate replaces an existing key";
   runtimeInputs = [ pkgs.git pkgs.age ];
   text = ''
+    ROTATE=0
+    if [ "''${1:-}" = "--rotate" ]; then ROTATE=1; fi
     HOSTNAME="$(hostname)"
     HOST_DIR="${paths.hostsDir}/$HOSTNAME"
     HARDWARE_CONFIG="$HOST_DIR/${paths.hardwareConfig}"
@@ -30,15 +32,16 @@
       echo "${paths.hardwareConfig} unchanged."
     fi
 
-    # Only touch the age key if this host doesn't already have one - never
-    # clobber a working key, since that would orphan every secret currently
-    # encrypted for it until it's re-encrypted elsewhere.
+    if [ "$ROTATE" = 1 ] && sudo test -e /etc/age/host.key; then
+      # --rotate: keep the old key so this host can still decrypt until 'nixman reencrypt' runs.
+      sudo mv /etc/age/host.key /etc/age/host.key.old
+    fi
     if sudo test -e /etc/age/host.key; then
       echo "/etc/age/host.key already exists - leaving it (and ${paths.hostKeyFile}) alone."
     else
       echo "No /etc/age/host.key found - generating a new agenix key for $HOSTNAME."
       KEY_SCRATCH="$(mktemp -d)/host.key"
-      age-keygen -o "$KEY_SCRATCH" 2>/dev/null
+      age-keygen -pq -o "$KEY_SCRATCH" 2>/dev/null
       AGE_PUBKEY="$(age-keygen -y "$KEY_SCRATCH")"
 
       printf '%s\n' "$AGE_PUBKEY" > "$KEY_FILE"

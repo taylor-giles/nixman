@@ -18,6 +18,13 @@ let
       value = trim (builtins.readFile (keyFileFor name));
     })
     hostsWithKey);
+    
+  # Enforce post-quantum keys
+  assertPostQuantum = keys: map
+    (k:
+      if builtins.match "age1pq1[a-z0-9]+" k != null then k
+      else throw "recipient is not post-quantum (age1pq1...): ${builtins.substring 0 40 k}")
+    keys;
 in
 {
   inherit admin hostKeys;
@@ -26,7 +33,7 @@ in
     if !(builtins.hasAttr name hostKeys) then
       throw "${paths.hostsDir}/${name}/${paths.hostKeyFile} not found - run nixman regen-host on that host first"
     else
-      admin ++ [ hostKeys.${name} ];
+      assertPostQuantum (admin ++ [ hostKeys.${name} ]);
 
-  shared = admin ++ builtins.attrValues hostKeys;
+  shared = assertPostQuantum (admin ++ builtins.attrValues hostKeys);
 }

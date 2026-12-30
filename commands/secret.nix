@@ -15,15 +15,6 @@
     git pull
 
     ${agenixRules}
-    # Build --identity flags from all available keys. Newer agenix requires a
-    # resolvable identity even when creating a new file.
-    identity_args=()
-    for key in "/etc/age/host.key" "$HOME/.ssh/id_ed25519" "$HOME/.ssh/id_rsa"; do
-      if [ -r "$key" ]; then
-        identity_args+=(--identity "$key")
-      fi
-    done
-
     # Rules are computed from the repo (lib/secrets-rules.nix in nixman) rather than a rules
     # file in it, and include $SECRET_PATH even when it doesn't exist yet, so agenix treats a
     # new file as brand new (blank cleartext, no decrypt attempted) and an existing one as
