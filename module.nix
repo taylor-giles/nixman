@@ -79,8 +79,8 @@ in
 
     package = mkOption {
       type = types.package;
-      default = pkgs.callPackage ./default.nix { inherit (cfg) paths; agenix = cfg.agenixPackage; };
-      defaultText = literalExpression "pkgs.callPackage ./default.nix { inherit (config.programs.nixman) paths; agenix = config.programs.nixman.agenixPackage; }";
+      default = pkgs.callPackage ./default.nix { inherit (cfg) paths editor; agenix = cfg.agenixPackage; };
+      defaultText = literalExpression "pkgs.callPackage ./default.nix { inherit (config.programs.nixman) paths editor; agenix = config.programs.nixman.agenixPackage; }";
       description = "The nixman package.";
     };
 
@@ -89,6 +89,13 @@ in
       default = pkgs.agenix;
       defaultText = literalExpression "pkgs.agenix";
       description = "The agenix CLI that `nixman secret` and `nixman reencrypt` run. The flake's module defaults this to its agenix input.";
+    };
+
+    editor = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      example = "code --wait";
+      description = "Command used by `nixman edit` to open config folder. Null uses $EDITOR.";
     };
 
     paths = mapAttrs

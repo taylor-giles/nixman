@@ -9,13 +9,13 @@
 #   category       common, hub or other (the default): the section of `nixman help` it is listed under
 #   runtimeInputs  packages put on PATH for the command
 #   text           bash body; it starts in $NIX_CONFIG_DIR unless needsRepo = false
-# A command file also receives `paths` (where things are in the config repo, see ./paths.nix),
-# `agenix` (the agenix CLI package) and `agenixRules` (bash that defines make_rules_file).
+# A command file also receives `paths`, `agenix`, `agenixRules`, and `editor`
 # Commands call each other through "$NIXMAN_LIBEXEC/<command>".
 { pkgs
 , lib ? pkgs.lib
 , agenix ? pkgs.agenix
 , paths ? { } # overrides for ./paths.nix
+, editor ? null # editor command for `nixman edit`; null means $EDITOR
 }:
 
 let
@@ -62,7 +62,7 @@ let
 
   commands = lib.genAttrs names (name:
     { needsRepo = true; description = null; category = "other"; runtimeInputs = [ ]; }
-    // import (commandDir + "/${name}.nix") { inherit pkgs lib agenix agenixRules; paths = allPaths; });
+    // import (commandDir + "/${name}.nix") { inherit pkgs lib agenix agenixRules editor; paths = allPaths; });
 
   build = name: c: pkgs.writeShellApplication {
     inherit name;
